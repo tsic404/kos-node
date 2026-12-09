@@ -45,6 +45,9 @@ jobs:
           path: bin/envtest
           key: envtest-${{ runner.os }}-${{ runner.arch }}-v${{ steps.envtest.outputs.version }}
 
+      - name: Coverage
+        run: make coverage
+
       - name: Unit and acceptance tests
         run: make test
 

@@ -18,7 +18,7 @@ ENVTEST_STAMP := $(ENVTEST_ASSETS)/.version
 # the post-unpack check read this same list, so a partial unpack stays unusable.
 ENVTEST_BINARIES := kube-apiserver etcd
 
-.PHONY: all verify fmt-check vet lint test acceptance envtest-version envtest-assets clean
+.PHONY: all verify fmt-check vet lint test acceptance coverage envtest-version envtest-assets clean
 
 all: verify test
 
@@ -35,12 +35,37 @@ vet:
 
 lint: fmt-check vet
 
-# test needs a kube-apiserver and etcd; the assets are the pinned envtest release.
+# test runs every package's unit tests, including the migrated NODE-AC/NODE-TC
+# scenarios in internal/agent and internal/collector. The collector/agent
+# scenarios use an in-memory control plane, so they need no kube-apiserver; only
+# the retained ./tests/... suites still require the pinned envtest assets.
 test: envtest-assets
 	KUBEBUILDER_ASSETS="$(ENVTEST_ASSETS)" $(GO) test ./...
 
+# acceptance runs the retained end-to-end suites under ./tests/... These still
+# need the envtest assets: they verify behaviour that only a real control plane
+# proves and are kept as integration evidence, not counted as unit coverage.
 acceptance: envtest-assets
 	KUBEBUILDER_ASSETS="$(ENVTEST_ASSETS)" $(GO) test ./tests/... -count=1 -v
+
+# coverage runs the migrated unit tests and reports the statement coverage of the
+# production source: the agent command and the collector/agent packages, with the
+# clusterfake test double excluded from the denominator. The profile is
+# reproducible with the same command CI runs. The gate judges the exact
+# covered / total statement counts read from the profile -- not the per-function
+# percentages `go tool cover` rounds to one decimal, which can let a true 79.9x%
+# display as 80.0% -- and fails on an empty or corrupt report, an invalid
+# threshold, or coverage below the threshold.
+PROD_PACKAGES := github.com/tsic404/kos-node/cmd/kos-node,github.com/tsic404/kos-node/internal/agent,github.com/tsic404/kos-node/internal/collector
+COVERAGE_THRESHOLD ?= 80
+PYTHON ?= python3
+
+coverage:
+	$(GO) test ./cmd/... ./internal/agent/... ./internal/collector/... -coverpkg="$(PROD_PACKAGES)" -coverprofile=coverage.out -count=1
+	$(GO) tool cover -func=coverage.out > coverage.txt
+	@tail -1 coverage.txt
+	$(PYTHON) scripts/check_coverage.py coverage.out "$(COVERAGE_THRESHOLD)"
+	@rm -f coverage.out coverage.txt
 
 # envtest-version is the only place the pinned control-plane version is written
 # down: CI reads it for the cache key, so the two cannot drift apart.
