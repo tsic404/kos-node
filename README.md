@@ -25,7 +25,8 @@ KOS 平台项目：每节点代理 — 采集本节点设备事实并写入名�
 
 ```bash
 make verify      # gofmt + go vet
-make test        # 单元测试 + 验收测试（自动下载 envtest 二进制）
+make coverage    # 跑回迁后的单测并检查生产源码语句覆盖率 ≥80%（阈值可覆盖）
+make test        # 全部测试（自动下载 envtest 二进制）
 make acceptance  # 只跑 tests/acceptance，输出用例名
 go build ./...   # 构建节点代理
 ```
