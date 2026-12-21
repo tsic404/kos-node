@@ -22,8 +22,14 @@ KOS 平台项目：每节点代理 — 采集本节点设备事实并写入名�
 go build ./cmd/kos-node
 ```
 
-本仓没有 release 制品，也没有镜像构建文件；`kosadm install` 渲染的默认节点代理镜像
-`ghcr.io/tsic404/kos-node:v0.1.0` 需由发布方提供。
+本仓没有 release 制品；镜像由本仓 `Dockerfile` 构建，`kosadm install` 渲染的默认引用
+`ghcr.io/tsic404/kos-node:v0.1.0` 仍需由发布方按实际构建摘要提供。安装前构建并推送镜像，
+再用 `--node-agent-image` 指向可拉取的引用：
+
+```bash
+docker build --build-arg VERSION=<版本> --build-arg REVISION="$(git rev-parse HEAD)" \
+  -t kos-node:<版本> .
+```
 
 运行需要：
 
