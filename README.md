@@ -22,9 +22,11 @@ KOS 平台项目：每节点代理 — 采集本节点设备事实并写入名�
 go build ./cmd/kos-node
 ```
 
-本仓没有 release 制品；镜像由本仓 `Dockerfile` 构建，`kosadm install` 渲染的默认引用
-`ghcr.io/tsic404/kos-node:v0.1.0` 仍需由发布方按实际构建摘要提供。安装前构建并推送镜像，
-再用 `--node-agent-image` 指向可拉取的引用：
+本仓不发布预构建二进制。镜像由 CI 在 `main` 推送时发布 `ghcr.io/tsic404/kos-node:sha-<7 位提交>`
+与 `:main`，显式推送 `v*` 标签时再改挂同名版本标签；`kosadm install` 渲染的默认引用
+`ghcr.io/tsic404/kos-node:v0.1.0` 需要 `v0.1.0` 标签已发布。标签、digest 与首次推送后把包设为
+public 的一次性步骤见 kosd 的[发布页](https://github.com/tsic404/kosd/blob/main/docs/release.md)。
+安装前仍可本地构建并推送镜像，再用 `--node-agent-image` 指向可拉取的引用：
 
 ```bash
 docker build --build-arg VERSION=<版本> --build-arg REVISION="$(git rev-parse HEAD)" \
@@ -146,6 +148,7 @@ kos-node --kubeconfig ~/.kube/config --interval 1m
 | 需要 | 读 |
 |---|---|
 | 源码布局、测试命令、envtest 前置 | [docs/development.md](docs/development.md) |
+| 镜像发布、标签与 digest | [kosd 发布页](https://github.com/tsic404/kosd/blob/main/docs/release.md) |
 
 ## 布局
 
