@@ -11,7 +11,7 @@ RUN go build -trimpath -ldflags="-s -w" -o /out/kos-node ./cmd/kos-node
 
 FROM alpine:3.22
 
-ARG VERSION=dev
+ARG VERSION=probe-a
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="kos-node" \
       org.opencontainers.image.version=$VERSION \
